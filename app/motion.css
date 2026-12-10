@@ -1,0 +1,84 @@
+/* Every motion of the site (mockup § Motion, "Every motion"). CSS only, and only inside
+   prefers-reduced-motion: no-preference: with reduced motion nothing here applies, and sheets, menus and pages change at
+   once. Durations and easings are the tokens only (--d0 80, --d1 120, --d2 200, --d3 280 ms; --eo, --ei). npm run check
+   (rule 10) fails a transition, animation, keyframes, view transition or timeline anywhere else. */
+@media (prefers-reduced-motion: no-preference){
+  html{scroll-behavior:smooth}
+  /* press and hover */
+  .btn{transition:background-color var(--d1) var(--eo),border-color var(--d1) var(--eo),color var(--d1) var(--eo),scale var(--d0) var(--eo)}
+  .btn:active,.ib:active{scale:.97}
+  :is(.ib,.chip,.tool,.sbtn,.pv,.warow){transition:background-color var(--d1) var(--eo),scale var(--d0) var(--eo)}
+  .chip:active{scale:.97}
+  .nav>.mi>a::after{transition:scale var(--d1) var(--eo)}
+  .cd{transition:opacity var(--d0) var(--eo)}
+  .cd:active{opacity:.85}
+  .acc summary .i,.ann .sum .i{transition:rotate var(--d2) var(--eo)}
+  @media (hover:hover) and (pointer:fine){
+    .cd .ph .im img{transition:scale var(--d3) var(--eo)}
+    .cd:hover .ph .im img{scale:1.03}
+  }
+  /* sheets 200 in ease-out, 200 out ease-in; the drawer and the menu 280 in */
+  .sheet[popover],.zm[popover]{transition:translate var(--d2) var(--ei),opacity var(--d2) var(--ei),overlay var(--d2) allow-discrete,display var(--d2) allow-discrete}
+  .sheet[popover]:popover-open,.zm[popover]:popover-open{transition-timing-function:var(--eo)}
+  .sheet.bot[popover]:not(:popover-open){translate:0 100%}
+  @starting-style{.sheet.bot[popover]:popover-open{translate:0 100%}}
+  .sheet.left[popover]:popover-open{transition-duration:var(--d3)}
+  .sheet.left[popover]:not(:popover-open){translate:-100% 0}
+  @starting-style{.sheet.left[popover]:popover-open{translate:-100% 0}}
+  .sheet.sub[popover]:not(:popover-open){translate:100% 0}
+  @starting-style{.sheet.sub[popover]:popover-open{translate:100% 0}}
+  .zm[popover]:not(:popover-open){opacity:0}
+  @starting-style{.zm[popover]:popover-open{opacity:0}}
+  @media (min-width:1024px){
+    .sheet.bot[popover]:not(:popover-open),.sheet.dpop[popover]:not(:popover-open){translate:0 -8px;opacity:0}
+    @starting-style{.sheet.bot[popover]:popover-open,.sheet.dpop[popover]:popover-open{translate:0 -8px;opacity:0}}
+  }
+  .sheet[popover]::backdrop,.zm[popover]::backdrop{transition:background-color var(--d2) var(--eo),overlay var(--d2) allow-discrete,display var(--d2) allow-discrete}
+  @starting-style{.sheet[popover]:popover-open::backdrop,.zm[popover]:popover-open::backdrop{background-color:transparent}}
+  /* the bag drawer (a <dialog>): 280 in from the right, 200 out */
+  .bagd{transition:translate var(--d2) var(--ei),overlay var(--d2) allow-discrete,display var(--d2) allow-discrete}
+  .bagd[open]{transition-duration:var(--d3);transition-timing-function:var(--eo)}
+  .bagd:not([open]){translate:100% 0}
+  @starting-style{.bagd[open]{translate:100% 0}}
+  .bagd::backdrop{transition:background-color var(--d2) var(--eo),overlay var(--d2) allow-discrete,display var(--d2) allow-discrete}
+  @starting-style{.bagd[open]::backdrop{background-color:transparent}}
+  /* the mega panel: fade and 8 px */
+  @starting-style{.nav .mi:is(:hover,:focus-within)>.mega{opacity:0;translate:0 -8px}}
+  .nav .mega{transition:opacity var(--d3) var(--eo),translate var(--d3) var(--eo),display var(--d2) allow-discrete}
+  /* the announcement list and the accordions open in 200 ms */
+  .acc,.ann{interpolate-size:allow-keywords}
+  :is(.acc,.ann) details::details-content{block-size:0;overflow:clip;transition:block-size var(--d2) var(--eo),content-visibility var(--d2) allow-discrete}
+  :is(.acc,.ann) details[open]::details-content{block-size:auto}
+  /* "Added to bag" holds 3 s, then fades and folds; the bag count bumps when it changes */
+  .added{display:grid;grid-template-rows:1fr;animation:added-out var(--d2) var(--ei) calc(var(--d2) * 15) both} /* holds 3 s */
+  @keyframes added-out{to{opacity:0;translate:0 -8px;grid-template-rows:0fr;padding-block:0}}
+  .cnt.pop{animation:cnt-pop var(--d2) var(--eo)}
+  @keyframes cnt-pop{50%{scale:1.3}}
+  @supports (animation-timeline: view()){
+    /* the header's rule and shadow once scrolled 48 px */
+    .hd{animation:hd-rule linear both;animation-timeline:scroll(root);animation-range:0 48px}
+    @keyframes hd-rule{to{border-bottom-color:var(--line)}}
+    /* the shadow is a pseudo-element's opacity (composited), never an animated box-shadow (a repaint each frame) */
+    .hd::after{content:"";position:absolute;inset:0;z-index:-1;box-shadow:var(--pop);opacity:0;pointer-events:none;animation:hd-shadow linear both;animation-timeline:scroll(root);animation-range:0 48px}
+    @keyframes hd-shadow{to{opacity:1}}
+    /* sections rise in as they enter (never the hero) */
+    .rv{animation:reveal linear both;animation-timeline:view();animation-range:entry 0% entry 30%}
+    @keyframes reveal{from{opacity:0;translate:0 16px}}
+    /* a lazy photo fades in (never the first) */
+    .im img[loading="lazy"]{animation:fade linear both;animation-timeline:view();animation-range:entry 0% entry 20%}
+    @keyframes fade{from{opacity:0}}
+    /* the phone's Add bar, once the Add above has left the screen (Starter 1, kept) */
+    @media (max-width:1023.98px){
+      .addb{view-timeline:--add block}
+      body:has(.addb){timeline-scope:--add}
+      .stick{display:flex;position:fixed;bottom:0;padding-bottom:calc(var(--s2) + env(safe-area-inset-bottom));animation:stick linear both;animation-timeline:--add;animation-range:exit 0% exit 100%}
+      @keyframes stick{from{translate:0 100%;visibility:hidden}to{translate:0 0;visibility:visible}}
+    }
+  }
+  /* page change (the opt-in is inline in app/layout.tsx): the root cross-fades 180 ms; the tapped card's photo grows
+     into the product's first photo */
+  ::view-transition-old(root),::view-transition-new(root){animation-duration:calc(var(--d2) * .9);animation-timing-function:var(--eo)}
+  .cd:is(:active,:focus-visible) .ph .im{view-transition-name:var(--vt)}
+  .gal .trk>li:first-child .im{view-transition-name:var(--vt)}
+  ::view-transition-group(*){animation-duration:var(--d3);animation-timing-function:var(--eo)}
+}
